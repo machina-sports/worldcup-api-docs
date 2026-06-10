@@ -62,8 +62,6 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: "github", link: "https://github.com/machina-sports" }],
     footer: {
-      message:
-        "Informational decision support only — never betting advice or a guaranteed outcome.",
       copyright: "© 2026 Machina Sports · machina.gg",
     },
     search: { provider: "local" },
