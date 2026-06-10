@@ -5,12 +5,12 @@ on:
     tags:
       - "v*"
 
-env:
-  APP_NAME: worldcup-docs
-
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -26,11 +26,15 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Login to Docker Hub
+      # GHCR (not Docker Hub): the org's Hub CI token can't CREATE new
+      # repositories; GITHUB_TOKEN can push this package, and the package
+      # is public so the cluster pulls with no secret.
+      - name: Login to GHCR
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push image
         uses: docker/build-push-action@v6
@@ -38,5 +42,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.REGISTRY_URL }}/worldcup-docs:${{ github.ref_name }}
-            ${{ secrets.REGISTRY_URL }}/worldcup-docs:latest
+            ghcr.io/machina-sports/worldcup-docs:${{ github.ref_name }}
+            ghcr.io/machina-sports/worldcup-docs:latest
