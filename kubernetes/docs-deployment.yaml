@@ -20,9 +20,11 @@ spec:
       labels:
         app: worldcup-docs
     spec:
+      imagePullSecrets:
+        - name: dockerhub-secret
       containers:
         - name: docs
-          image: ghcr.io/machina-sports/worldcup-docs:v0.1.1
+          image: machinasports/world-cup:v0.1.2
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
