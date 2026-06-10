@@ -1,0 +1,76 @@
+# World Cup Intelligence API — docs site (PROD)
+# https://worldcup-docs.machina.gg
+# Static VitePress build served by nginx; image built by this repo's
+# GitHub Actions on v* tags. DNS: A record in Azure DNS zone machina.gg
+# -> ingress LB 4.246.8.121. TLS: cert-manager letsencrypt-prod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worldcup-docs
+  namespace: tenant-machina-drops
+  labels:
+    app: worldcup-docs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worldcup-docs
+  template:
+    metadata:
+      labels:
+        app: worldcup-docs
+    spec:
+      imagePullSecrets:
+        - name: dockerhub-secret
+      containers:
+        - name: docs
+          image: machinasports/worldcup-docs:v0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: worldcup-docs-svc
+  namespace: tenant-machina-drops
+spec:
+  selector:
+    app: worldcup-docs
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: worldcup-docs-ingress
+  namespace: tenant-machina-drops
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  tls:
+    - hosts:
+        - worldcup-docs.machina.gg
+      secretName: worldcup-docs-machina-tls
+  rules:
+    - host: worldcup-docs.machina.gg
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: worldcup-docs-svc
+                port:
+                  number: 80
